@@ -3,8 +3,8 @@ use iocore::Path;
 use std::net::Ipv4Addr;
 use name_sayer::{BLOCKLIST, ConfigResolver, DEFAULT_BLOCKING_IP, Error, Result};
 use pretty_assertions::assert_eq;
-const BLOCKED_ADDRESSES: [&'static str; 3] =
-    ["hai8g.com", "www.qkinm.top", "www.googleadservices.com"];
+const BLOCKED_ADDRESSES: [&'static str; 4] =
+    ["hai8g.com", "www.qkinm.top", "www.googleadservices.com", "test*"];
 
 #[tokio::test]
 async fn test_block_address() -> Result<()> {
@@ -25,6 +25,11 @@ async fn test_block_address() -> Result<()> {
     assert_eq!(result, vec!["23.50.77.69"]);
 
     let result = resolve.resolve(["www.qkinm.top"].iter()).await?;
+    assert_eq!(result, vec!["23.50.77.69"]);
+
+    let result = resolve.resolve(["test.com"].iter()).await?;
+    assert_eq!(result, vec!["23.50.77.69"]);
+    let result = resolve.resolve(["www.test.com"].iter()).await?;
     assert_eq!(result, vec!["23.50.77.69"]);
     Ok(())
 }

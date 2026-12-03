@@ -79,10 +79,6 @@ pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
             result.push(line.to_string());
         }
     }
-    use fast_glob::glob_match;
-    let intercept = BlockedAddress::new("*intercept*.*").unwrap();
-    dbg!(glob_match("www.intercept.com", "*intercept*.*"));
-    dbg!(glob_match("www.intercept.com.br", "*intercept*.*"));
     result
 });
 #[doc(hidden)] pub mod regex;

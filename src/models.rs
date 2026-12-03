@@ -46,8 +46,24 @@ impl BlockedAddress {
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
+    pub fn as_regex(&self) -> Result<Regex> {
+        let regex = Regex::new(self.as_str())?;
+        Ok(regex)
+    }
     pub fn to_domain_matching_rules(&self, domain_name: &str) -> Vec<String> {
         let mut result = Vec::new();
+        match self.as_regex() {
+            Ok(regex) => {
+                result.push(regex.replace_all(self.as_str(), ".*").to_string());
+            }
+            Err(error) => {
+                log::error!(
+                    "failed to compile blocked address {addr} {error}",
+                    addr = self.as_str(),
+                    error = error.to_string()
+                );
+            }
+        }
         let regex = Regex::new(r"[*][.][*]$").unwrap();
         result.push(regex.replace_all(self.as_str(), ".*").to_string());
         let regex = Regex::new(r"[*]$").unwrap();
@@ -119,7 +135,7 @@ impl BlockedAddress {
         // } else if self_parts == other_parts {
         //     Ok(true)
         // } else if self_join == other_join {
-            //     Ok(true)
+        //     Ok(true)
         } else if self.name()?.eq_case(&other.name()?) {
             Ok(true)
         } else if self.as_str().contains(other.as_str()) {
