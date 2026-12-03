@@ -22,11 +22,7 @@ pub enum Error {
     #[error("invalid value for blocked address: {0}")]
     DomainParseError(String),
     #[error("failed to match domain")]
-    DomainMatchError(#[from]match_domain::Error),
-    #[error("Regex Error: {0}")]
-    RegexError(#[from] regex::Error),
-    // #[error("MatchDomain Error {0}")]
-    // MatchDomainError(#[from] matching_domain::Error),
+    DomainMatchError(#[from]match_domain::Error)
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

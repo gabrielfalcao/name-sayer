@@ -34,7 +34,7 @@ pub use upstream::{
 pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
     let blocklist_files = [
         include_str!("blocklists/blocklist._.txt"),
-        include_str!("blocklists/blocklist.asterisk.txt"),
+        include_str!("blocklists/blocklist.*.txt"),
         include_str!("blocklists/blocklist.#.txt"),
         include_str!("blocklists/blocklist.0.txt"),
         include_str!("blocklists/blocklist.1.txt"),
@@ -79,6 +79,10 @@ pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
             result.push(line.to_string());
         }
     }
+    use fast_glob::glob_match;
+    let intercept = BlockedAddress::new("*intercept*.*").unwrap();
+    dbg!(glob_match("www.intercept.com", "*intercept*.*"));
+    dbg!(glob_match("www.intercept.com.br", "*intercept*.*"));
     result
 });
 #[doc(hidden)] pub mod regex;
