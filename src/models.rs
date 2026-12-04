@@ -41,10 +41,14 @@ impl BlockedAddress {
         Ok(BlockedAddress(validate_blocked_address(address)?))
     }
     pub fn name(&self) -> Result<Name> {
-        Ok(Name::parse(self.as_str(), None)?)
+        Ok(Name::parse(&self.as_wildcardless_string(), None)
+            .map_err(|e| Error::InternalError(e.to_string()))?)
     }
     pub fn as_str(&self) -> &str {
         self.0.as_str()
+    }
+    pub fn as_wildcardless_string(&self) -> String {
+        dbg!(self.as_str().replace("*.", "").replace(".*", "").replace("*", ""))
     }
     pub fn to_domain_matching_rules(&self, domain_name: &str) -> Vec<String> {
         let mut result = Vec::new();
@@ -70,7 +74,15 @@ impl BlockedAddress {
         let caps = REGEX.captures(self.as_str());
         match caps {
             Some(caps) => {
-                for name in ["prefix_glob", "prefix_root", "names", "name", "last_name", "suffix_glob", "suffix_root"] {
+                for name in [
+                    "prefix_glob",
+                    "prefix_root",
+                    "names",
+                    "name",
+                    "last_name",
+                    "suffix_glob",
+                    "suffix_root",
+                ] {
                     match caps.name(name) {
                         Some(mtch) => {
                             let value = mtch.as_str().to_string();
@@ -112,6 +124,11 @@ impl BlockedAddress {
         let domain_matching_rule =
             DomainMatchingRule::try_from(self.to_domain_matching_rules(self.as_str()))?;
 
+        let re_name = crate::glob_to_regex(self.as_str())?;
+        if re_name.is_match(other.as_str()) {
+            return Ok(true);
+        }
+
         if domain_matching_rule.is_matched(other.as_str()) {
             Ok(true)
         // } else if self.host()?.matches(other.as_str()) {
@@ -119,7 +136,7 @@ impl BlockedAddress {
         // } else if self_parts == other_parts {
         //     Ok(true)
         // } else if self_join == other_join {
-            //     Ok(true)
+        //     Ok(true)
         } else if self.name()?.eq_case(&other.name()?) {
             Ok(true)
         } else if self.as_str().contains(other.as_str()) {

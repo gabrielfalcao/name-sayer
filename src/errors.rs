@@ -9,7 +9,7 @@ pub enum Error {
     IOError(#[from] std::io::Error),
     #[error("I/O Error {0}")]
     IOCoreError(#[from] iocore::Error),
-    #[error("I/O Error {0}")]
+    #[error("Resolver Error {0}")]
     HickoryResolverError(#[from] hickory_net::NetError),
     #[error("Runtime Error {0}")]
     RuntimeError(String),
@@ -22,7 +22,13 @@ pub enum Error {
     #[error("invalid value for blocked address: {0}")]
     DomainParseError(String),
     #[error("failed to match domain")]
-    DomainMatchError(#[from]match_domain::Error)
+    DomainMatchError(#[from] match_domain::Error),
+    // #[error("fnmatch regex error: {0}")]
+    // FnMatchError(#[from] fnmatch_regex::error::Error),
+    #[error("RegexError {0}")]
+    RegexError(#[from] regex::Error),
+    #[error("internal error")]
+    InternalError(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

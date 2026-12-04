@@ -5,7 +5,7 @@ pub mod dispatch;
 pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod core;
-#[doc(inline)] pub use core::setup_logger;
+#[doc(inline)] pub use core::{glob_to_regex, setup_logger};
 
 #[doc(hidden)] pub mod client;
 #[doc(inline)] pub use client::{PrintProvider, query};
@@ -85,5 +85,3 @@ pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
     dbg!(glob_match("www.intercept.com.br", "*intercept*.*"));
     result
 });
-#[doc(hidden)] pub mod regex;
-#[doc(inline)] pub use regex::regex;
