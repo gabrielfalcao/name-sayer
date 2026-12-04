@@ -11,7 +11,7 @@ use crate::{Error, Result};
 pub struct BlockedAddress(String);
 static REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"^(?<glob>[*]?)(?<root>[.])?(?<names>(?<name>[a-zA-Z0-9_-]+[.])+)(?<last_name>[a-zA-Z0-9_-]+)(?<tail>[.*]*)$",
+        r"^(?<prefix_glob>[*]?)(?<prefix_root>[.])?(?<names>(?<name>[a-zA-Z0-9_-]+[.])+)(?<last_name>[a-zA-Z0-9_-]+)(?<suffix_root>[.])?(?<suffix_glob>[*]?)$",
     )
     .unwrap()
 });
@@ -70,7 +70,7 @@ impl BlockedAddress {
         let caps = REGEX.captures(self.as_str());
         match caps {
             Some(caps) => {
-                for name in ["glob", "names", "name", "last_name"] {
+                for name in ["prefix_glob", "prefix_root", "names", "name", "last_name", "suffix_glob", "suffix_root"] {
                     match caps.name(name) {
                         Some(mtch) => {
                             let value = mtch.as_str().to_string();

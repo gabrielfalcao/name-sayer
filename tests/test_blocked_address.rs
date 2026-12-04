@@ -8,10 +8,12 @@ fn test_blocked_address_parts() -> Result<()> {
     assert_eq!(
         hotjar.parts()?,
         vec![
-            ("glob".to_string(), "*".to_string()),
+            ("prefix_glob".to_string(), "*".to_string()),
+            ("prefix_root".to_string(), ".".to_string()),
             ("names".to_string(), "hotjar.".to_string()),
             ("name".to_string(), "hotjar.".to_string()),
             ("last_name".to_string(), "com".to_string()),
+            ("suffix_glob".to_string(), "*".to_string()),
         ]
     );
     Ok(())
