@@ -2,14 +2,14 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fmt::Display,
     net::{IpAddr, Ipv4Addr},
+    str::FromStr,
 };
 
-// use std::str::FromStr;
-use fast_glob::glob_match;
 use hickory_proto::rr::domain::Name;
-// use hickory_proto::rr::domain::Name;
-use hickory_resolver::config::ResolverConfig;
-use hickory_resolver::{Resolver as HickoryResolver, config::ServerGroup};
+use hickory_resolver::{
+    Resolver as HickoryResolver,
+    config::{ResolverConfig, ServerGroup},
+};
 use hickory_server::net::runtime::TokioRuntimeProvider;
 use iocore::{Path, env};
 use regex::Regex;
@@ -17,6 +17,7 @@ use regex::Regex;
 use crate::{
     BlockedAddress,
     UPSTREAM_SERVERS,
+    glob_to_regex,
     server::DEFAULT_BLOCKING_IP,
     upstream_servers_to_ipv4_addr_vec,
 };
@@ -150,14 +151,8 @@ impl ConfigResolver {
     ) -> Result<Vec<String>> {
         let mut result = Vec::<String>::new();
         let requested_names = addresses
-            .map(|name| match normalize_domain_name(&name) {
-                Ok(name) => Some(name),
-                Err(error) => {
-                    log::error!("failed to parse name {name:#?}: {error}", name = name.to_string());
-                    None
-                }
-            })
-            .filter(|name| name.is_some())
+            .map(|name| BlockedAddress::new(&name.to_string()))
+            .filter(|name| name.is_ok())
             .map(|name| name.unwrap())
             .collect::<Vec<BlockedAddress>>();
         let requests =
@@ -166,8 +161,8 @@ impl ConfigResolver {
         for requested_name in requested_names.clone() {
             if let Some(ipv4) = self.mapping.get(&requested_name.name()?) {
                 log::warn!("resolving {requested_name} via local mapping: {ipv4}");
-               result.push(ipv4.to_string());
-                return Ok(result)
+                result.push(ipv4.to_string());
+                return Ok(result);
             }
             // let name = Name::from_str(&requested_name)?;
             // let lower_name = LowerName::new(&name);

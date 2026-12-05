@@ -6,12 +6,12 @@ use regex::Regex;
 // use rune_host_match::HostPattern;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result};
+use crate::{Error, Result, glob_to_regex};
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub struct BlockedAddress(String);
 static REGEX: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r"^(?<glob>[*]?)(?<root>[.])?(?<names>(?<name>[a-zA-Z0-9_-]+[.])+)(?<last_name>[a-zA-Z0-9_-]+)(?<tail>[.*]*)$",
+        r"^(?<prefix_glob>[*]?)(?<prefix_root>[.])?(?<names>(?<name>[a-zA-Z0-9_-]+[.])+)(?<last_name>[a-zA-Z0-9_-]+)(?<suffix_root>[.])?(?<suffix_glob>[*]?)$",
     )
     .unwrap()
 });
@@ -41,29 +41,17 @@ impl BlockedAddress {
         Ok(BlockedAddress(validate_blocked_address(address)?))
     }
     pub fn name(&self) -> Result<Name> {
-        Ok(Name::parse(self.as_str(), None)?)
+        Ok(Name::parse(&self.as_wildcardless_string()?, None)
+            .map_err(|e| Error::InternalError(e.to_string()))?)
     }
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
     pub fn as_regex(&self) -> Result<Regex> {
-        let regex = Regex::new(self.as_str())?;
-        Ok(regex)
+        Ok(glob_to_regex(self.as_str())?)
     }
     pub fn to_domain_matching_rules(&self, domain_name: &str) -> Vec<String> {
         let mut result = Vec::new();
-        match self.as_regex() {
-            Ok(regex) => {
-                result.push(regex.replace_all(self.as_str(), ".*").to_string());
-            }
-            Err(error) => {
-                log::error!(
-                    "failed to compile blocked address {addr} {error}",
-                    addr = self.as_str(),
-                    error = error.to_string()
-                );
-            }
-        }
         let regex = Regex::new(r"[*][.][*]$").unwrap();
         result.push(regex.replace_all(self.as_str(), ".*").to_string());
         let regex = Regex::new(r"[*]$").unwrap();
@@ -86,7 +74,15 @@ impl BlockedAddress {
         let caps = REGEX.captures(self.as_str());
         match caps {
             Some(caps) => {
-                for name in ["glob", "names", "name", "last_name"] {
+                for name in [
+                    "prefix_glob",
+                    "prefix_root",
+                    "names",
+                    "name",
+                    "last_name",
+                    "suffix_glob",
+                    "suffix_root",
+                ] {
                     match caps.name(name) {
                         Some(mtch) => {
                             let value = mtch.as_str().to_string();
@@ -115,18 +111,27 @@ impl BlockedAddress {
     pub fn join(&self) -> String {
         self.split().join(".")
     }
+    pub fn as_wildcardless_string(&self) -> Result<String> {
+        let regex = Regex::new("[^a-zA-Z0-9.-]+")?;
+        Ok(regex.replace_all(self.as_str(), "").to_string())
+    }
 
     pub fn matches_address<T: Display>(&self, other: T) -> Result<bool> {
         let other = BlockedAddress::new(other)?;
         Ok(self.matches_other(other)?)
     }
     pub fn matches_other(&self, other: BlockedAddress) -> Result<bool> {
+
         let self_parts = self.parts()?;
         let other_parts = other.parts()?;
         let self_join = self.join();
         let other_join = other.join();
         let domain_matching_rule =
             DomainMatchingRule::try_from(self.to_domain_matching_rules(self.as_str()))?;
+
+        if self.as_regex()?.is_match(other.as_str()) {
+            return Ok(true)
+        }
 
         if domain_matching_rule.is_matched(other.as_str()) {
             Ok(true)

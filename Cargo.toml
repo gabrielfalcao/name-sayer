@@ -1,6 +1,6 @@
 [package]
 name = "name-sayer"
-version = "0.0.15"
+version = "0.0.11"
 description = "authoritative DNS server with blocklist features"
 readme = "README.md"
 homepage = "https://crates.io/crates/name-sayer"
@@ -8,7 +8,7 @@ repository = "https://github.com/gabrielfalcao/name-sayer"
 license = "MIT OR Apache-2.0"
 edition = "2024"
 autoexamples = false
-autotest = false
+autotest = true
 autobenches = false
 default-run = "name-sayer"
 
@@ -39,7 +39,7 @@ path = "src/lib.rs"
 doctest = false
 bench = false
 doc = false
-test = false
+test = true
 
 
 [[bin]]
@@ -71,7 +71,6 @@ bytes = { version = "1.12.1", features = ["serde"] }
 chrono = { version = "0.4.45", features = ["serde"] }
 clap = { version = "4.6.8", features = ["cargo", "derive", "env", "string", "unicode", "wrap_help"] }
 color-eyre = { version = "0.6.5", features = ["issue-url", "url"] }
-fast-glob = "1.1.2"
 fern = { version = "0.7.1", features = ["colored", "date-based", "libc", "meta-logging-in-format", "reopen-03", "reopen-1", "reopen03", "reopen1", "syslog-3", "syslog-4", "syslog-6", "syslog-7", "syslog3", "syslog4", "syslog6", "syslog7"] }
 hickory-net = "0.26.3"
 hickory-proto = { version = "0.26.3", features = ["access-control", "dnssec-aws-lc-rs", "dnssec-ring", "mdns", "no-std-rand", "serde", "testing", "wasm-bindgen"] }

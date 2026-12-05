@@ -5,7 +5,7 @@ pub mod dispatch;
 pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 
 #[doc(hidden)] pub mod core;
-#[doc(inline)] pub use core::setup_logger;
+#[doc(inline)] pub use core::{glob_to_regex, setup_logger};
 
 #[doc(hidden)] pub mod client;
 #[doc(inline)] pub use client::{PrintProvider, query};
@@ -34,7 +34,7 @@ pub use upstream::{
 pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
     let blocklist_files = [
         include_str!("blocklists/blocklist._.txt"),
-        include_str!("blocklists/blocklist.asterisk.txt"),
+        include_str!("blocklists/blocklist.*.txt"),
         include_str!("blocklists/blocklist.#.txt"),
         include_str!("blocklists/blocklist.0.txt"),
         include_str!("blocklists/blocklist.1.txt"),
@@ -81,5 +81,3 @@ pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
     }
     result
 });
-#[doc(hidden)] pub mod regex;
-#[doc(inline)] pub use regex::regex;
