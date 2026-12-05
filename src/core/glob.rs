@@ -5,11 +5,17 @@ use regex::Regex;
 use crate::{Error, Result};
 static REGEX_STAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[*]+").unwrap());
 static REGEX_DOT_STAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([.][*])+").unwrap());
+static REGEX_STAR_DOT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"([*][.])+").unwrap());
 static REGEX_DOTS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[.]+").unwrap());
 
 pub fn glob_to_regex(val: &str) -> Result<Regex> {
     let mut result = val.to_string();
-    for (regex, subst) in [(&REGEX_STAR, ".*"), (&REGEX_DOT_STAR, ".*"), (&REGEX_DOTS, ".")] {
+    for (regex, subst) in [
+        (&REGEX_STAR, ".*"),
+        (&REGEX_DOT_STAR, ".*"),
+        (&REGEX_STAR_DOT, ".*"),
+        (&REGEX_DOTS, "."),
+    ] {
         result = regex.replace_all(&result, subst).to_string();
     }
 

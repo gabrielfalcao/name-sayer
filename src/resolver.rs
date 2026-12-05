@@ -2,14 +2,14 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     fmt::Display,
     net::{IpAddr, Ipv4Addr},
+    str::FromStr,
 };
 
-// use std::str::FromStr;
-use fast_glob::glob_match;
 use hickory_proto::rr::domain::Name;
-// use hickory_proto::rr::domain::Name;
-use hickory_resolver::config::ResolverConfig;
-use hickory_resolver::{Resolver as HickoryResolver, config::ServerGroup};
+use hickory_resolver::{
+    Resolver as HickoryResolver,
+    config::{ResolverConfig, ServerGroup},
+};
 use hickory_server::net::runtime::TokioRuntimeProvider;
 use iocore::{Path, env};
 use regex::Regex;
