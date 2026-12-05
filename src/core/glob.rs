@@ -41,6 +41,10 @@ mod tests {
         assert_eq!(single_star.as_str(), ".*hotjar.com");
         let single_star = glob_to_regex(".*hotjar.*")?;
         assert_eq!(single_star.as_str(), ".*hotjar.*");
+        let double_star = glob_to_regex(".*.*hotjar.com.*")?;
+        assert_eq!(double_star.as_str(), ".*.*hotjar.com.*");
+        let double_star = glob_to_regex(".*.*.*hotjar.*")?;
+        assert_eq!(double_star.as_str(), ".*.*.*hotjar.*");
         Ok(())
     }
     #[test]
@@ -49,6 +53,10 @@ mod tests {
         assert_eq!(single_star.as_str(), ".*hotjar.com");
         let single_star = glob_to_regex("**hotjar**")?;
         assert_eq!(single_star.as_str(), ".*hotjar.*");
+        let double_star = glob_to_regex("**hotjar.com")?;
+        assert_eq!(double_star.as_str(), ".*hotjar.com");
+        let double_star = glob_to_regex("**hotjar**")?;
+        assert_eq!(double_star.as_str(), ".*hotjar.*");
         Ok(())
     }
 }
