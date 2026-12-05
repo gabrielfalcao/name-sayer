@@ -6,7 +6,7 @@ use regex::Regex;
 // use rune_host_match::HostPattern;
 use serde::{Deserialize, Serialize};
 
-use crate::{Error, Result};
+use crate::{Error, Result, glob_to_regex};
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Serialize, Deserialize)]
 pub struct BlockedAddress(String);
 static REGEX: LazyLock<Regex> = LazyLock::new(|| {
@@ -41,14 +41,14 @@ impl BlockedAddress {
         Ok(BlockedAddress(validate_blocked_address(address)?))
     }
     pub fn name(&self) -> Result<Name> {
-        Ok(Name::parse(&self.as_wildcardless_string(), None)
+        Ok(Name::parse(&self.as_wildcardless_string()?, None)
             .map_err(|e| Error::InternalError(e.to_string()))?)
     }
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
-    pub fn as_wildcardless_string(&self) -> String {
-        dbg!(self.as_str().replace("*.", "").replace(".*", "").replace("*", ""))
+    pub fn as_regex(&self) -> Result<Regex> {
+        Ok(glob_to_regex(self.as_str())?)
     }
     pub fn to_domain_matching_rules(&self, domain_name: &str) -> Vec<String> {
         let mut result = Vec::new();
@@ -111,12 +111,17 @@ impl BlockedAddress {
     pub fn join(&self) -> String {
         self.split().join(".")
     }
+    pub fn as_wildcardless_string(&self) -> Result<String> {
+        let regex = Regex::new("[^a-zA-Z0-9.-]+")?;
+        Ok(regex.replace_all(self.as_str(), "").to_string())
+    }
 
     pub fn matches_address<T: Display>(&self, other: T) -> Result<bool> {
         let other = BlockedAddress::new(other)?;
         Ok(self.matches_other(other)?)
     }
     pub fn matches_other(&self, other: BlockedAddress) -> Result<bool> {
+
         let self_parts = self.parts()?;
         let other_parts = other.parts()?;
         let self_join = self.join();
@@ -124,9 +129,8 @@ impl BlockedAddress {
         let domain_matching_rule =
             DomainMatchingRule::try_from(self.to_domain_matching_rules(self.as_str()))?;
 
-        let re_name = crate::glob_to_regex(self.as_str())?;
-        if re_name.is_match(other.as_str()) {
-            return Ok(true);
+        if self.as_regex()?.is_match(other.as_str()) {
+            return Ok(true)
         }
 
         if domain_matching_rule.is_matched(other.as_str()) {

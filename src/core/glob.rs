@@ -38,7 +38,7 @@ mod tests {
         Ok(())
     }
     #[test]
-    fn test_glob_to_regex_from_stars() -> Result<()> {
+    fn test_glob_to_regex_from_consecutive_stars() -> Result<()> {
         let single_star = glob_to_regex("**hotjar.com")?;
         assert_eq!(single_star.as_str(), ".*hotjar.com");
         let single_star = glob_to_regex("**hotjar**")?;
