@@ -31,10 +31,22 @@ pub use upstream::{
     upstream_servers_to_ipv4_addr_vec,
     upstream_servers_to_struct,
 };
+use flate2::read::GzDecoder;
+use std::io::{self, Read};
+
+fn gunzip_bytes(compressed_data: &[u8]) -> io::Result<Vec<u8>> {
+    let mut decoder = GzDecoder::new(compressed_data);
+    let mut decompressed = Vec::new();
+    decoder.read_to_end(&mut decompressed)?;
+    Ok(decompressed)
+}
 pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
-    let blocklist_files = [
-        include_str!("blocklists/main.txt"),
-    ];
+    let compressed_data =  include_bytes!("blocklists/main.txt.gz");
+    let mut decoder = GzDecoder::new(&compressed_data[..]);
+    let mut decompressed = Vec::new();
+    decoder.read_to_end(&mut decompressed).unwrap();
+    let blocklist_string = String::from_utf8_lossy(&decompressed);
+    let blocklist_files = [blocklist_string];
     let mut result = Vec::<String>::new();
     for lines in blocklist_files.iter().map(|l| l.split('\n')) {
         for line in lines {
