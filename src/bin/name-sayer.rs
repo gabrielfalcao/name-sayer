@@ -6,7 +6,6 @@ use color_eyre::eyre::{Report, Result};
 use hickory_proto::rr::Name;
 use iocore::{Path, env};
 use name_sayer::{
-    BLOCKLIST,
     BlockedAddress,
     ConfigResolver,
     DNSServer,
@@ -159,11 +158,7 @@ async fn main() -> std::result::Result<(), Report> {
     app.server.blocking_ip = app.cli.block_terminate_ipv4;
     setup_logger(app.cli.log_level_max)?;
     if app.cli.blocklist_files.is_empty() {
-        log::warn!(
-            "no blocklist provided, to block domains make sure to use the -b option. Using builtin names to mitigate the issue."
-        );
-        app.server.blocklist_files =
-            BLOCKLIST.clone().into_iter().map(|s| Path::from(s)).collect::<Vec<Path>>()
+        log::error!("no blocklist provided, name-sayer is running without blocking any domain");
     }
     let mut names = Vec::<String>::new();
 

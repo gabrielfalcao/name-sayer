@@ -40,18 +40,3 @@ fn gunzip_bytes(compressed_data: &[u8]) -> io::Result<Vec<u8>> {
     decoder.read_to_end(&mut decompressed)?;
     Ok(decompressed)
 }
-pub static BLOCKLIST: LazyLock<Vec<String>> = LazyLock::new(|| {
-    let compressed_data =  include_bytes!("blocklists/main.txt.gz");
-    let mut decoder = GzDecoder::new(&compressed_data[..]);
-    let mut decompressed = Vec::new();
-    decoder.read_to_end(&mut decompressed).unwrap();
-    let blocklist_string = String::from_utf8_lossy(&decompressed);
-    let blocklist_files = [blocklist_string];
-    let mut result = Vec::<String>::new();
-    for lines in blocklist_files.iter().map(|l| l.split('\n')) {
-        for line in lines {
-            result.push(line.to_string());
-        }
-    }
-    result
-});
