@@ -213,15 +213,16 @@ impl ConfigResolver {
 
             let upstream = self.resolver.clone();
             // eprintln!("not found in local store, so querying upstream server {upstream:#?}: {requested_name:#?}");
-            let lookup_result = upstream.lookup_ip(requested_name.clone()).await?;
 
+            // upstream lookup result
+            let lookup_result = upstream.lookup_ip(requested_name.clone()).await?;
             let matched_ips = lookup_result
                 .iter()
                 .filter(|ipaddr| ipaddr.is_ipv4())
                 .map(|ipaddr| match ipaddr {
                     IpAddr::V4(addr) => addr,
                     IpAddr::V6(v6) => {
-                        log::error!("IPV6 found for {requested_name} but IPv6 is unacceptable by name-sayer, throwring it away: {v6}");
+                        log::warn!("IPV6 found for {requested_name} but IPv6 is unacceptable by name-sayer, throwring it away: {v6}");
                         self.blocking_ip
 
                     },
