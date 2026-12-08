@@ -166,9 +166,11 @@ impl ConfigResolver {
             }
             // let name = Name::from_str(&requested_name)?;
             // let lower_name = LowerName::new(&name);
-            if requested_name.to_string().contains("hai8g.com") {
-                result.push(DEFAULT_BLOCKING_IP.to_string());
-                return Ok(result);
+            for blocked in self.blocked_addresses.clone().into_iter() {
+                if requested_name.matches_address(&blocked)? || blocked.matches_address(&requested_name)? {
+                    result.push(DEFAULT_BLOCKING_IP.to_string());
+                    return Ok(result);
+                }
             }
             log::info!(
                 "looking for {requested_name:#?} ",

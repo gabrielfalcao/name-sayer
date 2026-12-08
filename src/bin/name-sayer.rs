@@ -40,7 +40,7 @@ pub struct Cli {
     #[arg(short = 'u', long)]
     upstream_servers: Vec<Ipv4Addr>,
 
-    #[arg(short, long, default_value = "info")]
+    #[arg(short, long, default_value = "trace")]
     log_level_max: log::LevelFilter,
 
     #[arg(short, long)]
