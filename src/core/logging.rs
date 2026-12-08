@@ -6,10 +6,15 @@ use owo_colors::{OwoColorize, Rgb, Style};
 
 pub fn color_for_level(level: log::Level) -> Color {
     match level {
+        // #4D9BE6  \x1b[1;38;2;77;155;230m     r: 77, g: 155, b: 230,
         log::Level::Info => (Color::TrueColor { r: 77, g: 155, b: 230 }),
+        // #F9C22B  \x1b[1;38;2;249;194;43m     r: 249, g: 194, b: 43,
         log::Level::Warn => (Color::TrueColor { r: 249, g: 194, b: 43 }),
-        log::Level::Error => (Color::TrueColor { r: 234, g: 79, b: 54 }),
+        // #C32454  \x1b[1;38;2;195;36;84m      r: 195, g: 36, b: 84,
+        log::Level::Error => (Color::TrueColor { r: 195, g: 36, b: 84 }),
+        // #91DB69  \x1b[1;38;2;145;219;105m    r: 145, g: 219, b: 105,
         log::Level::Debug => (Color::TrueColor { r: 199, g: 220, b: 208 }),
+        // #EAADED  \x1b[1;38;2;234;173;237m     r: 234, g: 173, b: 237,
         log::Level::Trace => (Color::TrueColor { r: 240, g: 79, b: 120 }),
     }
 }
