@@ -159,19 +159,21 @@ impl ConfigResolver {
             requested_names.iter().map(|r| r.to_string()).collect::<Vec<String>>().join(", ");
         log::warn!("request to resolve: {}", requests);
         for requested_name in requested_names.clone() {
+            // let name = Name::from_str(&requested_name)?;
+            // let lower_name = LowerName::new(&name);
+            for blocked in self.blocked_addresses.clone().into_iter() {
+                if requested_name.matches_address(&blocked)? || blocked.matches_address(&requested_name)? {
+                    log::error!("blocking request to resolve {requested_name}");
+                    result.push(DEFAULT_BLOCKING_IP.to_string());
+                    return Ok(result);
+                }
+            }
             if let Some(ipv4) = self.mapping.get(&requested_name.name()?) {
                 log::warn!("resolving {requested_name} via local mapping: {ipv4}");
                 result.push(ipv4.to_string());
                 return Ok(result);
             }
-            // let name = Name::from_str(&requested_name)?;
-            // let lower_name = LowerName::new(&name);
-            for blocked in self.blocked_addresses.clone().into_iter() {
-                if requested_name.matches_address(&blocked)? || blocked.matches_address(&requested_name)? {
-                    result.push(DEFAULT_BLOCKING_IP.to_string());
-                    return Ok(result);
-                }
-            }
+
             log::info!(
                 "looking for {requested_name:#?} ",
                 requested_name = requested_name.to_string()
