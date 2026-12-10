@@ -150,17 +150,19 @@ pub fn display_banner<T: std::fmt::Display>(text: T) {
     let light_blue = "\x1b[1;38;2;143;211;255m";
     let beg = format!("\x1b[2J\x1b[3J\x1b[H{pink}{name} {blue}{sayer}{light_blue}\n");
     let end = format!("\x1b[1;38;2;255;214;53m");
+    println!("{beg}{end}");
 }
 
 #[tokio::main]
 async fn main() -> std::result::Result<(), Report> {
+    display_banner("DNS Server Running");
     let mut app = Application::new()?;
     app.server.blocking_ip = app.cli.block_terminate_ipv4;
     setup_logger(app.cli.log_level_max)?;
     if app.cli.blocklist_files.is_empty() {
         log::error!("no blocklist provided, name-sayer is running without blocking any domain");
     }
-    let mut names = Vec::<String>::new();
+    let mut names = Vec::<BlockedAddress>::new();
 
     for file in app.cli.blocklist_files.iter() {
         let lines = file
@@ -171,6 +173,11 @@ async fn main() -> std::result::Result<(), Report> {
             .filter(|a| a.is_ok())
             .map(|a| a.unwrap())
             .collect::<Vec<BlockedAddress>>();
+        for line in lines {
+            if !names.contains(&line) {
+                names.push(line);
+            }
+        }
     }
     app.server.upstream.map_fixed_record(
         Name::parse("gitea.langley", None)?,
