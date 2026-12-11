@@ -1,10 +1,10 @@
 use std::{
-    collections::{BTreeMap, BTreeSet},
     fmt::Display,
     net::{IpAddr, Ipv4Addr},
     str::FromStr,
 };
 
+use hashbrown::{HashMap, HashSet};
 use hickory_proto::rr::domain::Name;
 use hickory_resolver::{
     Resolver as HickoryResolver,
@@ -27,9 +27,9 @@ use crate::{Error, Result};
 #[derive(Debug, Clone)]
 pub struct ConfigResolver {
     blocking_ip: Ipv4Addr,
-    mapping: BTreeMap<Name, Ipv4Addr>,
-    store: BTreeMap<String, Ipv4Addr>,
-    blocked_addresses: BTreeSet<BlockedAddress>,
+    mapping: HashMap<Name, Ipv4Addr>,
+    store: HashMap<String, Ipv4Addr>,
+    blocked_addresses: HashSet<BlockedAddress>,
     resolver: HickoryResolver<TokioRuntimeProvider>,
     upstream_servers: Vec<Ipv4Addr>,
 }
@@ -94,7 +94,7 @@ impl ConfigResolver {
         blocking_ip: Ipv4Addr,
         servers: ServerGroup,
         upstream_servers: Vec<(String, Ipv4Addr)>,
-        blocked_addresses: BTreeSet<BlockedAddress>,
+        blocked_addresses: HashSet<BlockedAddress>,
         resolver: HickoryResolver<TokioRuntimeProvider>,
     ) -> Result<ConfigResolver> {
         let mut resolver = HickoryResolver::builder_with_config(
@@ -104,8 +104,8 @@ impl ConfigResolver {
         .build()?;
 
         Ok(ConfigResolver {
-            mapping: BTreeMap::new(),
-            store: BTreeMap::new(),
+            mapping: HashMap::new(),
+            store: HashMap::new(),
             resolver,
             blocked_addresses,
             upstream_servers: upstream_servers_to_ipv4_addr_vec(upstream_servers),
@@ -133,9 +133,9 @@ impl ConfigResolver {
             TokioRuntimeProvider::default(),
         )
         .build()?;
-        let mut store = BTreeMap::new();
-        let mut mapping = BTreeMap::new();
-        let mut blocked_addresses = BTreeSet::new();
+        let mut store = HashMap::new();
+        let mut mapping = HashMap::new();
+        let mut blocked_addresses = HashSet::new();
         Ok(ConfigResolver {
             store,
             mapping,
