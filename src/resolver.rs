@@ -161,7 +161,11 @@ impl ConfigResolver {
         for requested_name in requested_names.clone() {
             // let name = Name::from_str(&requested_name)?;
             // let lower_name = LowerName::new(&name);
-            for blocked in self.blocked_addresses.clone().into_iter() {
+            let total_blocked = self.blocked_addresses.len();
+            log::warn!("testing {requested_name} against {total_blocked}");
+            for (index, blocked) in self.blocked_addresses.clone().into_iter().enumerate() {
+                let curr = index + 1;
+                log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");
                 if requested_name.matches_address(&blocked)? {
                     log::error!("blocking request to resolve {requested_name}");
                     result.push(DEFAULT_BLOCKING_IP.to_string());
