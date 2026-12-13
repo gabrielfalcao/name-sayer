@@ -1,8 +1,9 @@
 #![allow(unused)]
-use std::net::Ipv4Addr;
+use std::{io::IsTerminal, net::Ipv4Addr};
 
 use clap::{ArgAction, Parser};
 use color_eyre::eyre::{Report, Result};
+use fern::colors::{Color, ColoredLevelConfig};
 use hickory_proto::rr::Name;
 use indicatif::ProgressBar;
 use iocore::{Path, env};

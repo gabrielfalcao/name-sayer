@@ -32,7 +32,7 @@ pub fn timestamp() -> String {
 }
 
 pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitError> {
-    fern::Dispatch::new()
+    let bw = fern::Dispatch::new()
         .format(|out, message, record| {
             // let color = color_for_level(record.level());
             // let style = style_from_fern_color(color);
@@ -44,12 +44,22 @@ pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitErro
                 message.to_string()
             ))
         })
-        .level_for("hickory_server::server", log::LevelFilter::Warn)
-        .level_for("name_sayer::resolver", log::LevelFilter::Info)
-        .level(level_filter)
-        .chain(std::io::stderr())
-        .chain(fern::log_file("name-sayer.log")?)
-        .apply()?;
+        .chain(fern::log_file("name-sayer.log")?);
+    let colored = fern::Dispatch::new()
+        .format(|out, message, record| {
+            let color = color_for_level(record.level());
+            let style = style_from_fern_color(color);
+            out.finish(format_args!(
+                "\x1b[0m[{}] [{}] [{}] {}",
+                timestamp(),
+                record.level().to_string().style(style),
+                record.target().to_string().style(style),
+                message.to_string()
+            ))
+        })
+        .chain(std::io::stderr());
+    fern::Dispatch::new().level(log::LevelFilter::Debug).chain(bw).chain(colored).apply()?;
+
     Ok(())
 }
 // #2E222F  \x1b[1;38;2;46;34;47m      r:46, g: 34, b: 47,
