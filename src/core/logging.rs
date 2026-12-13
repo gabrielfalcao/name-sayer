@@ -34,13 +34,13 @@ pub fn timestamp() -> String {
 pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitError> {
     fern::Dispatch::new()
         .format(|out, message, record| {
-            let color = color_for_level(record.level());
-            let style = style_from_fern_color(color);
+            // let color = color_for_level(record.level());
+            // let style = style_from_fern_color(color);
             out.finish(format_args!(
                 "\x1b[0m[{}] [{}] [{}] {}",
                 timestamp(),
-                record.level().to_string().style(style),
-                record.target().to_string().style(style),
+                record.level().to_string() //.style(style),
+                record.target().to_string()//.style(style),
                 message.to_string()
             ))
         })
