@@ -4,6 +4,7 @@ use std::net::Ipv4Addr;
 use clap::{ArgAction, Parser};
 use color_eyre::eyre::{Report, Result};
 use hickory_proto::rr::Name;
+use indicatif::ProgressBar;
 use iocore::{Path, env};
 use name_sayer::{
     BlockedAddress,
@@ -15,16 +16,6 @@ use name_sayer::{
 };
 use tokio::net::UdpSocket;
 
-// fn parse_item(ips: &str) -> Result<Vec<Ipv4Addr>, String> {
-//     Ok(ips
-//         .split(",")
-//         .map(|ip| ip.trim())
-//         .map(|c| c.to_string())
-//         .map(|ip| ip.parse::<Ipv4Addr>())
-//         .filter(|c| c.is_ok())
-//         .map(|c| c.unwrap())
-//         .collect::<Vec<Ipv4Addr>>())
-// }
 #[derive(Parser, Debug, Clone)]
 #[command(author, version)]
 pub struct Cli {
@@ -145,8 +136,8 @@ pub fn display_banner<T: std::fmt::Display>(text: T) {
 |___/\__,_|\_, \___|_|
            |__/"
     );
-    let pink = "\x1b[1;38;2;240;79;120m";
-    let blue = "\x1b[1;38;2;145;219;105m";
+    let pink = "\x1b[1;38;2;247;150;23m";
+    let blue = "\x1b[1;38;2;213;224;75m";
     let light_blue = "\x1b[1;38;2;143;211;255m";
     let beg = format!("\x1b[2J\x1b[3J\x1b[H{pink}{name} {blue}{sayer}{light_blue}\n");
     let end = format!("\x1b[1;38;2;255;214;53m");
@@ -183,9 +174,13 @@ async fn main() -> std::result::Result<(), Report> {
         Name::parse("gitea.langley", None)?,
         "192.168.8.253".parse::<Ipv4Addr>()?,
     )?;
+
+    let bar = ProgressBar::new(names.len().try_into().unwrap());
     for name in names {
+        bar.inc(1);
         app.server.upstream.add_blocked_address(name)?;
     }
+    bar.finish();
     app.serve().await?;
     Ok(())
 }

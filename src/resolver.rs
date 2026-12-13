@@ -162,7 +162,7 @@ impl ConfigResolver {
             // let name = Name::from_str(&requested_name)?;
             // let lower_name = LowerName::new(&name);
             let total_blocked = self.blocked_addresses.len();
-            log::warn!("testing {requested_name} against {total_blocked}");
+            log::warn!("testing {requested_name} against {total_blocked} blocked addresses");
             for (index, blocked) in self.blocked_addresses.clone().into_iter().enumerate() {
                 let curr = index + 1;
                 log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");

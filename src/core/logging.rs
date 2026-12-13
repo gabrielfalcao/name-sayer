@@ -9,7 +9,7 @@ pub fn color_for_level(level: log::Level) -> Color {
         // #4D9BE6  \x1b[1;38;2;77;155;230m     r: 77, g: 155, b: 230,
         log::Level::Info => (Color::TrueColor { r: 77, g: 155, b: 230 }),
         // #F79617  \x1b[1;38;2;247;150;23m   r:247, g: 150, b: 23,
-        log::Level::Warn => (Color::TrueColor { r:247, g: 150, b: 23, }),
+        log::Level::Warn => (Color::TrueColor { r: 247, g: 150, b: 23 }),
         // #C32454  \x1b[1;38;2;195;36;84m      r: 195, g: 36, b: 84,
         log::Level::Error => (Color::TrueColor { r: 195, g: 36, b: 84 }),
         // #91DB69  \x1b[1;38;2;145;219;105m    r: 145, g: 219, b: 105,
@@ -39,8 +39,8 @@ pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitErro
             out.finish(format_args!(
                 "\x1b[0m[{}] [{}] [{}] {}",
                 timestamp(),
-                record.level().to_string() //.style(style),
-                record.target().to_string()//.style(style),
+                record.level().to_string(),  //.style(style),
+                record.target().to_string(), //.style(style),
                 message.to_string()
             ))
         })
