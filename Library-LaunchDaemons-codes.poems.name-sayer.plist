@@ -17,8 +17,7 @@
 	<array>
 		<!-- <string>/opt/homebrew/opt/name-sayer/sbin/name-sayer</string> -->
 		<string>/usr/local/bin/name-sayer</string>
-
-		<string>--blocklist-files</string>
+		<string>-b</string>
 		<string>/opt/name-sayer/blocklist.txt</string>
 	</array>
 	<key>RunAtLoad</key>
