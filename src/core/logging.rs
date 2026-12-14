@@ -58,7 +58,7 @@ pub fn setup_logger(level_filter: log::LevelFilter) -> Result<(), fern::InitErro
             ))
         })
         .chain(std::io::stderr());
-    fern::Dispatch::new().level(log::LevelFilter::Debug).chain(bw).chain(colored).apply()?;
+    fern::Dispatch::new().level(level_filter).chain(bw).chain(colored).apply()?;
 
     Ok(())
 }

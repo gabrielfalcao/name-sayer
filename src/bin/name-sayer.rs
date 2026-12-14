@@ -155,7 +155,7 @@ async fn main() -> std::result::Result<(), Report> {
         log::error!("no blocklist provided, name-sayer is running without blocking any domain");
     }
     let mut names = Vec::<BlockedAddress>::new();
-
+    log::warn!("reading lines from blocklist");
     for file in app.cli.blocklist_files.iter() {
         let lines = file
             .read_lines()?
@@ -171,6 +171,7 @@ async fn main() -> std::result::Result<(), Report> {
             }
         }
     }
+    log::warn!("finished reading lines from blocklist");
     app.server.upstream.map_fixed_record(
         Name::parse("gitea.langley", None)?,
         "192.168.8.253".parse::<Ipv4Addr>()?,
