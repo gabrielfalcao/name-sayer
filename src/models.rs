@@ -134,6 +134,7 @@ impl BlockedAddress {
         }
 
         if domain_matching_rule.is_matched(other.as_str()) {
+            log::warn!("domain_matching_rule");
             Ok(true)
         // } else if self.host()?.matches(other.as_str()) {
         //     Ok(true)
@@ -142,10 +143,13 @@ impl BlockedAddress {
         // } else if self_join == other_join {
         //     Ok(true)
         } else if self.name()?.eq_case(&other.name()?) {
+            log::warn!("match name");
             Ok(true)
         } else if self.as_str().contains(other.as_str()) {
+            log::warn!("string contains");
             Ok(true)
         } else if other.as_str().contains(self.as_str()) {
+            log::warn!("other string contains");
             Ok(true)
         } else {
             // eprintln!("failed to match {self} against {other}");
