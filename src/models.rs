@@ -47,6 +47,12 @@ impl BlockedAddress {
     pub fn as_str(&self) -> &str {
         self.0.as_str()
     }
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+    pub fn len(&self) -> usize {
+        self.0.len()
+    }
     pub fn as_regex(&self) -> Result<Regex> {
         Ok(glob_to_regex(self.as_str())?)
     }
