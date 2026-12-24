@@ -3,12 +3,6 @@ sentry-cdn.com
 phicdn.net
 webpkgcache.com
 webpkgcache.com
-insights
-intercept
-research
-insights
-intercept
-research
 mercadolibre.com
 obsidian.md
 segmentapis.com
@@ -416419,7 +416413,6 @@ scorecardresearch.com
 uol.com
 abtest.conteudo.uol
 acdn.adnxs.com
-analytics
 analytics.yahoo.com
 ap.lijit.com
 aswpsdkus.com
@@ -416459,7 +416452,6 @@ static.chartbeat.com
 static.hotjar.com
 stc.uol.com
 iterm2.com
-iterm2
 ups.analytics.yahoo.com
 # _apple-pairable._tcp.local
 # *._tcp.local
@@ -416595,25 +416587,19 @@ mxptint.net
 newrelic.com
 orbsrv.com
 org.br
-pe
-petametrics
 phicdn.net
 piano.io
 propelauth.com
 quixova.com
-racing
 ranker.com
 reflected.net
-ru
 rubiconproject.com
-scontent
 scorecardresearch.com
 snapchat.com
 speedcurve.com
 tinypass.com
 trafficjunky.com
 tynt.com
-wf
 wix.com
 wixsite.com
 worldsensorium.com
@@ -416671,7 +416657,6 @@ amazon-adsystem.com
 amplesound.net
 amplifo.com
 amusingplanet.com
-analytics
 analytics.yahoo.com
 anatomystuff.co.uk
 androidauthority.com
@@ -416736,7 +416721,6 @@ d5render.com
 darnell.day
 daviddumaisaudio.com
 defector.com
-detectportal
 dhruvvidyut.co.in
 digitalcosmonaut.com
 doubleclick.net
@@ -416891,7 +416875,6 @@ s0.2mdn.net
 samcurry.net
 saytheprime.com
 sb.scorecardresearch.com
-scontent
 scorecardresearch.com
 scrtwpns.com
 scytheworks.ca
@@ -417034,7 +417017,6 @@ connectivitycheck.gstatic.com
 # 88.  .88 88    88       88   # 23.50.77.69 #
 _apple-pairable._tcp.local
 _tcp.local
-local
 araplhn.org
 www.araplhn.org
 araplhn.org
@@ -417573,7 +417555,6 @@ tag.demandbase.com
 talk.allthatsinteresting.com
 tamarin-prover.com
 target.substack-custom-domains.com
-thoughtworks
 thoughtworks.com
 thoughtworksproductionhcqoag0q.analytics.org.coveo.com
 thoughtworksproductionhcqoag0q.org.coveo.com
@@ -418139,7 +418120,6 @@ tag.demandbase.com
 talk.allthatsinteresting.com
 tamarin-prover.com
 target.substack-custom-domains.com
-thoughtworks
 thoughtworks.com
 thoughtworksproductionhcqoag0q.analytics.org.coveo.com
 thoughtworksproductionhcqoag0q.org.coveo.com
