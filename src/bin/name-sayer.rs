@@ -1,9 +1,10 @@
 #![allow(unused)]
-use std::{io::IsTerminal, net::Ipv4Addr};
+use std::{io::IsTerminal, net::Ipv4Addr, time::Duration};
 
 use clap::{ArgAction, Parser};
 use color_eyre::eyre::{Report, Result};
 use fern::colors::{Color, ColoredLevelConfig};
+use foldhash::{HashMap, HashMapExt, HashSet, fast::RandomState};
 use hickory_proto::rr::Name;
 use indicatif::ProgressBar;
 use iocore::{Path, env};
@@ -28,6 +29,9 @@ pub struct Cli {
 
     #[arg(long)]
     dry_run: bool,
+
+    #[arg(long, help = "use pretty TTY output like progress bars instead of just logging")]
+    pretty: bool,
 
     #[arg(short = 'u', long)]
     upstream_servers: Vec<Ipv4Addr>,
@@ -154,34 +158,50 @@ async fn main() -> std::result::Result<(), Report> {
     if app.cli.blocklist_files.is_empty() {
         log::error!("no blocklist provided, name-sayer is running without blocking any domain");
     }
-    let mut names = Vec::<BlockedAddress>::new();
-    log::warn!("reading lines from blocklist");
-    for file in app.cli.blocklist_files.iter() {
-        let lines = file
-            .read_lines()?
-            .into_iter()
-            .filter(|l| l.trim().len() > 0)
-            .map(|s| BlockedAddress::new(s))
-            .filter(|a| a.is_ok())
-            .map(|a| a.unwrap())
-            .collect::<Vec<BlockedAddress>>();
-        for line in lines {
-            if !names.contains(&line) {
-                names.push(line);
+    let mut names = HashSet::<BlockedAddress>::with_hasher(RandomState::default());
+    for file in app.cli.blocklist_files.clone() {
+        if !app.cli.pretty {
+            log::warn!("reading lines from blocklist {file}");
+        }
+        let lines = file.read_lines()?;
+        let total = lines.len();
+        let pb = if app.cli.pretty {
+            ProgressBar::new(total.try_into().unwrap())
+        } else {
+            ProgressBar::hidden()
+        };
+        if !app.cli.pretty {
+            log::warn!("total of {total} lines to process");
+        } else {
+            pb.set_message(format!("total of {total} lines to process"));
+        }
+        pb.set_message("processing lines");
+        for (n, l) in lines.clone().into_iter().enumerate() {
+            let n = n + 1;
+            if !app.cli.pretty {
+                log::warn!("processing line {n} of {total}");
+            } else {
+                pb.inc(1);
             }
+            let addr = BlockedAddress::new(l.trim())?;
+            if addr.is_empty() {
+                continue;
+            }
+            names.insert(addr);
+        }
+        if !app.cli.pretty {
+            log::warn!("finished reading lines from blocklist {file}");
+        } else {
+            pb.finish_with_message("done");
         }
     }
-    log::warn!("finished reading lines from blocklist");
     app.server.upstream.map_fixed_record(
         Name::parse("gitea.langley", None)?,
         "192.168.8.253".parse::<Ipv4Addr>()?,
     )?;
 
     let bar = ProgressBar::new(names.len().try_into().unwrap());
-    for name in names {
-        bar.inc(1);
-        app.server.upstream.add_blocked_address(name)?;
-    }
+    app.server.upstream.blocked_addresses.extend(names);
     bar.finish();
     app.serve().await?;
     Ok(())

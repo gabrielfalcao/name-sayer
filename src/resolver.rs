@@ -1,10 +1,11 @@
+
 use std::{
     fmt::Display,
     net::{IpAddr, Ipv4Addr},
     str::FromStr,
 };
 
-use hashbrown::{HashMap, HashSet};
+use foldhash::{HashMap, HashMapExt, HashSet, fast::RandomState};
 use hickory_proto::rr::domain::Name;
 use hickory_resolver::{
     Resolver as HickoryResolver,
@@ -29,7 +30,8 @@ pub struct ConfigResolver {
     blocking_ip: Ipv4Addr,
     mapping: HashMap<Name, Ipv4Addr>,
     store: HashMap<String, Ipv4Addr>,
-    blocked_addresses: HashSet<BlockedAddress>,
+    pub
+        blocked_addresses: HashSet<BlockedAddress>,
     resolver: HickoryResolver<TokioRuntimeProvider>,
     upstream_servers: Vec<Ipv4Addr>,
 }
@@ -135,7 +137,8 @@ impl ConfigResolver {
         .build()?;
         let mut store = HashMap::new();
         let mut mapping = HashMap::new();
-        let mut blocked_addresses = HashSet::new();
+        let mut blocked_addresses = HashSet::with_hasher(RandomState::default());
+
         Ok(ConfigResolver {
             store,
             mapping,
@@ -165,7 +168,7 @@ impl ConfigResolver {
             log::warn!("testing {requested_name} against {total_blocked} blocked addresses");
             for (index, blocked) in self.blocked_addresses.clone().into_iter().enumerate() {
                 let curr = index + 1;
-                log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");
+                // log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");
                 if requested_name.matches_address(&blocked)? {
                     log::error!("blocking request to resolve {requested_name}");
                     result.push(DEFAULT_BLOCKING_IP.to_string());
