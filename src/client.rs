@@ -50,8 +50,6 @@ impl RuntimeProvider for PrintProvider {
                 socket.bind(bind_addr)?;
             }
             socket.set_nodelay(true)?;
-            // eprintln!("connect_tcp socket.bind({socket:#?})");
-            // eprintln!("connect_tcp socket.bind");
             let future = socket.connect(server_addr);
             let wait_for = wait_for.unwrap_or_else(|| Duration::from_secs(5));
             match timeout(wait_for, future).await {
@@ -67,11 +65,6 @@ impl RuntimeProvider for PrintProvider {
         local_addr: SocketAddr,
         _server_addr: SocketAddr,
     ) -> Pin<Box<dyn Send + Future<Output = Result<Self::Udp, io::Error>>>> {
-        // The server_addr parameter is used only when you need to establish a tunnel or something similar.
-        // For example, you try to use a http proxy and encapsulate UDP packets inside a TCP stream.
-        // eprintln!(
-        //     "Create udp local_addr: {local_addr}, server_addr: {server_addr}"
-        // );
         Box::pin(async move { UdpSocket::bind(local_addr).await })
     }
 }

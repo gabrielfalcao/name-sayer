@@ -17,8 +17,6 @@ use hickory_server::{
 use iocore::Path;
 use tokio::net::UdpSocket;
 
-// use hickory_proto::rr::Name;
-// use hickory_server::authority::MessageResponseBuilder;
 use crate::{ConfigResolver, UPSTREAM_SERVERS};
 #[derive(Clone, Debug)]
 pub struct DNSServer {
@@ -76,10 +74,8 @@ impl RequestHandler for DNSServer {
         request: &Request,
         mut response_handler: R,
     ) -> ResponseInfo {
-        // eprintln!("\x1b[1;38;2;193;255;153mhandling request\x1b[0m");
         let info = request.request_info().unwrap();
         let _mr: &MessageRequest = request.deref();
-        // eprintln!("{} requests ip address of {}", info.src, info.query.name());
         let builder = MessageResponseBuilder::from_message_request(request);
         let blocking_ip = DEFAULT_BLOCKING_IP;
         let mut metadata = Metadata::response_from_request(info.metadata);
@@ -102,15 +98,12 @@ impl RequestHandler for DNSServer {
                     .map(|(idx, ipv4)| (idx, ipv4.parse::<Ipv4Addr>()))
                     .filter(|(idx, result)| {
                         if let Err(error) = result {
-                            // ipv6
                             false
                         } else {
                             true
                         }
                     })
                     .map(|(idx, addr)| RData::A(A::from(addr.unwrap())))
-                    // .filter(|ip| ip.is_some())
-                    // .map(|ip| ip.unwrap())
                     .map(|rdata| Record::from_rdata(name.into(), 60, rdata))
                     .collect();
                 let response = builder.build(metadata, records.iter(), &[], &[], &[]);

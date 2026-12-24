@@ -21,8 +21,6 @@ use crate::{
     server::DEFAULT_BLOCKING_IP,
     upstream_servers_to_ipv4_addr_vec,
 };
-// use hickory_proto::rr::LowerName;
-// use debug_et_diagnostics::dbg;
 use crate::{Error, Result};
 #[derive(Debug, Clone)]
 pub struct ConfigResolver {
@@ -114,7 +112,6 @@ impl ConfigResolver {
         blocking_ip: Ipv4Addr,
         upstream_servers: Vec<Ipv4Addr>,
     ) -> Result<ConfigResolver> {
-        // let upstream_servers = upstream_servers_to_ipv4_addr_vec(upstream_servers);
         let upstream_servers = if upstream_servers.is_empty() {
             ConfigResolver::load_default_upstream_servers()?
         } else {
@@ -156,13 +153,9 @@ impl ConfigResolver {
             requested_names.iter().map(|r| r.to_string()).collect::<Vec<String>>().join(", ");
         log::warn!("request to resolve: {}", requests);
         for requested_name in requested_names.clone() {
-            // let name = Name::from_str(&requested_name)?;
-            // let lower_name = LowerName::new(&name);
             let total_blocked = self.blocked_addresses.len();
-            // log::warn!("testing {requested_name} against {total_blocked} blocked addresses");
             for (index, blocked) in self.blocked_addresses.clone().into_iter().enumerate() {
                 let curr = index + 1;
-                // log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");
                 if requested_name.matches_address(&blocked)? {
                     log::error!("blocking request to resolve {requested_name}");
                     result.push(DEFAULT_BLOCKING_IP.to_string());
@@ -217,9 +210,7 @@ impl ConfigResolver {
             }
 
             let upstream = self.resolver.clone();
-            // eprintln!("not found in local store, so querying upstream server {upstream:#?}: {requested_name:#?}");
 
-            // upstream lookup result
             let lookup_result = upstream.lookup_ip(requested_name.clone()).await?;
             let matched_ips = lookup_result
                 .iter()

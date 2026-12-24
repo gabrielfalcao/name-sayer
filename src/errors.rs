@@ -23,8 +23,6 @@ pub enum Error {
     DomainParseError(String),
     #[error("failed to match domain")]
     DomainMatchError(#[from] match_domain::Error),
-    // #[error("fnmatch regex error: {0}")]
-    // FnMatchError(#[from] fnmatch_regex::error::Error),
     #[error("RegexError {0}")]
     RegexError(#[from] regex::Error),
     #[error("internal error")]

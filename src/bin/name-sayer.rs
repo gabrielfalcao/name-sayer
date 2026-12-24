@@ -67,8 +67,6 @@ pub struct Cli {
         default_value = "23.50.77.69"
     )]
     block_terminate_ipv4: Ipv4Addr,
-    // #[arg(short = 'H', long)]
-    // help: bool,
 }
 impl Cli {
     pub fn upstream_servers(&self) -> Vec<Ipv4Addr> {

@@ -3,7 +3,6 @@ use std::{collections::BTreeMap, fmt::Display, str::FromStr, sync::LazyLock};
 use hickory_proto::rr::{LowerName, Name};
 use match_domain::DomainMatchingRule;
 use regex::Regex;
-// use rune_host_match::HostPattern;
 use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result, glob_to_regex};
@@ -25,7 +24,6 @@ pub fn validate_blocked_address<T: Display>(address: T) -> Result<String> {
                 Ok(value)
             } else {
                 Ok(value)
-                // Err(Error::DomainParseError(value.to_string()))
             }
         }
     }
@@ -72,9 +70,6 @@ impl BlockedAddress {
         result.push(regex.replace_all(self.as_str(), ".*").to_string());
         result
     }
-    // pub fn host(&self) -> Result<HostPattern> {
-    //     Ok(HostPattern::parse(&self.to_domain_matching_rule_string())?)
-    // }
     pub fn parts(&self) -> Result<Vec<(String, String)>> {
         let mut items = Vec::<(String, String)>::new();
         let caps = REGEX.captures(self.as_str());
@@ -142,12 +137,6 @@ impl BlockedAddress {
         if domain_matching_rule.is_matched(other.as_str()) {
             log::warn!("domain_matching_rule");
             Ok(true)
-        // } else if self.host()?.matches(other.as_str()) {
-        //     Ok(true)
-        // } else if self_parts == other_parts {
-        //     Ok(true)
-        // } else if self_join == other_join {
-        //     Ok(true)
         } else if self.name()?.eq_case(&other.name()?) {
             log::warn!("match name");
             Ok(true)
@@ -158,7 +147,6 @@ impl BlockedAddress {
             log::warn!("other string contains");
             Ok(true)
         } else {
-            // eprintln!("failed to match {self} against {other}");
             Ok(false)
         }
     }

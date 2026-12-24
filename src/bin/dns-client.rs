@@ -19,7 +19,6 @@ pub fn name_server_config_from_socket_addr_v4(
     let port = addr.port();
     let _protocol = protocol;
     cfg.port = port;
-    // // cfg.bind_addr = Some(SocketAddr::V4(addr));
     NameServerConfig::new(IpAddr::V4(ip), true, vec![cfg])
 }
 #[derive(Parser, Debug, Clone)]
@@ -69,7 +68,6 @@ impl ParserDispatcher<Error> for Cli {
                     .map(|response| {
                         let addrs = response
                             .iter()
-                            // .filter(|ip| ip.is_ipv4())
                             .collect::<Vec<IpAddr>>();
                         (Some(addrs), None)
                     })
