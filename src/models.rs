@@ -122,6 +122,7 @@ impl BlockedAddress {
         Ok(regex.replace_all(self.as_str(), "").to_string())
     }
 
+    #[inline]
     pub fn matches_address<T: Display>(&self, other: T) -> Result<bool> {
         let other = BlockedAddress::new(other)?;
         Ok(self.matches_other(other)?)

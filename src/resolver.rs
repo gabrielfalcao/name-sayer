@@ -103,7 +103,6 @@ impl ConfigResolver {
         .build()?;
 
         Ok(ConfigResolver {
-            mapping: HashMap::new(),
             store: HashMap::new(),
             resolver,
             blocked_addresses,
@@ -133,12 +132,10 @@ impl ConfigResolver {
         )
         .build()?;
         let mut store = HashMap::new();
-        let mut mapping = HashMap::new();
         let mut blocked_addresses = HashSet::with_hasher(RandomState::default());
 
         Ok(ConfigResolver {
             store,
-            mapping,
             blocked_addresses,
             resolver,
             upstream_servers,
@@ -162,7 +159,7 @@ impl ConfigResolver {
             // let name = Name::from_str(&requested_name)?;
             // let lower_name = LowerName::new(&name);
             let total_blocked = self.blocked_addresses.len();
-            log::warn!("testing {requested_name} against {total_blocked} blocked addresses");
+            // log::warn!("testing {requested_name} against {total_blocked} blocked addresses");
             for (index, blocked) in self.blocked_addresses.clone().into_iter().enumerate() {
                 let curr = index + 1;
                 // log::warn!("testing {requested_name} against {blocked} {curr}/{total_blocked}");
@@ -173,7 +170,7 @@ impl ConfigResolver {
                 }
             }
             if let Some(ipv4) = self.store.get(&requested_name.name()?.to_string()) {
-                log::warn!("resolving {requested_name} via local mapping: {ipv4}");
+                log::warn!("resolving {requested_name} via local store: {ipv4}");
                 result.push(ipv4.to_string());
                 return Ok(result);
             }

@@ -196,7 +196,7 @@ async fn main() -> std::result::Result<(), Report> {
         }
     }
     app.server.upstream.map_fixed_record(
-        Name::parse("gitea.langley", None)?,
+        Name::parse("gitea.langley", None)?.to_string(),
         "192.168.8.253".parse::<Ipv4Addr>()?,
     )?;
 
