@@ -27,7 +27,6 @@ use crate::{Error, Result};
 #[derive(Debug, Clone)]
 pub struct ConfigResolver {
     blocking_ip: Ipv4Addr,
-    mapping: HashMap<Name, Ipv4Addr>,
     store: HashMap<String, Ipv4Addr>,
     pub blocked_addresses: HashSet<BlockedAddress>,
     resolver: HickoryResolver<TokioRuntimeProvider>,
@@ -86,8 +85,8 @@ impl ConfigResolver {
         self.blocked_addresses.insert(blocked);
         Ok(())
     }
-    pub fn map_fixed_record(&mut self, name: Name, addr: Ipv4Addr) -> Result<()> {
-        self.mapping.insert(name, addr);
+    pub fn map_fixed_record(&mut self, name: String, addr: Ipv4Addr) -> Result<()> {
+        self.store.insert(name, addr);
         Ok(())
     }
     pub fn new(
@@ -173,7 +172,7 @@ impl ConfigResolver {
                     return Ok(result);
                 }
             }
-            if let Some(ipv4) = self.mapping.get(&requested_name.name()?) {
+            if let Some(ipv4) = self.store.get(&requested_name.name()?.to_string()) {
                 log::warn!("resolving {requested_name} via local mapping: {ipv4}");
                 result.push(ipv4.to_string());
                 return Ok(result);
