@@ -1,4 +1,3 @@
-
 use std::{
     fmt::Display,
     net::{IpAddr, Ipv4Addr},
@@ -30,8 +29,7 @@ pub struct ConfigResolver {
     blocking_ip: Ipv4Addr,
     mapping: HashMap<Name, Ipv4Addr>,
     store: HashMap<String, Ipv4Addr>,
-    pub
-        blocked_addresses: HashSet<BlockedAddress>,
+    pub blocked_addresses: HashSet<BlockedAddress>,
     resolver: HickoryResolver<TokioRuntimeProvider>,
     upstream_servers: Vec<Ipv4Addr>,
 }

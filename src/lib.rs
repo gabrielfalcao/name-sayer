@@ -20,8 +20,12 @@ pub use dispatch::{ArgsDispatcher, ParserDispatcher, SubcommandDispatcher};
 #[doc(inline)] pub use models::{BlockedAddress, validate_blocked_address};
 
 #[doc(hidden)] pub mod upstream;
-use std::sync::LazyLock;
+use std::{
+    io::{self, Read},
+    sync::LazyLock,
+};
 
+use flate2::read::GzDecoder;
 use lazy_mut::LazyMut;
 #[doc(inline)]
 pub use upstream::{
@@ -31,8 +35,6 @@ pub use upstream::{
     upstream_servers_to_ipv4_addr_vec,
     upstream_servers_to_struct,
 };
-use flate2::read::GzDecoder;
-use std::io::{self, Read};
 
 fn gunzip_bytes(compressed_data: &[u8]) -> io::Result<Vec<u8>> {
     let mut decoder = GzDecoder::new(compressed_data);

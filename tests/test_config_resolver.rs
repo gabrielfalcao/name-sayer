@@ -1,6 +1,7 @@
 #![allow(unused)]
-use iocore::Path;
 use std::net::Ipv4Addr;
+
+use iocore::Path;
 use name_sayer::{ConfigResolver, DEFAULT_BLOCKING_IP, Error, Result};
 use pretty_assertions::assert_eq;
 const BLOCKED_ADDRESSES: [&'static str; 3] =
@@ -8,10 +9,7 @@ const BLOCKED_ADDRESSES: [&'static str; 3] =
 
 #[tokio::test]
 async fn test_block_address() -> Result<()> {
-    let mut resolve = ConfigResolver::load(
-        DEFAULT_BLOCKING_IP,
-        Vec::new()
-    )?;
+    let mut resolve = ConfigResolver::load(DEFAULT_BLOCKING_IP, Vec::new())?;
     for blocked in BLOCKED_ADDRESSES.iter() {
         resolve.add_blocked_address(blocked)?;
     }

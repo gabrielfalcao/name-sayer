@@ -1,4 +1,5 @@
 use std::{net::Ipv4Addr, ops::Deref};
+
 use async_trait::async_trait;
 use color_eyre::{
     Help,
@@ -13,8 +14,9 @@ use hickory_server::{
     server::{Request, RequestHandler, ResponseHandler, ResponseInfo, Server},
     zone_handler::{MessageRequest, MessageResponseBuilder},
 };
-use tokio::net::UdpSocket;
 use iocore::Path;
+use tokio::net::UdpSocket;
+
 // use hickory_proto::rr::Name;
 // use hickory_server::authority::MessageResponseBuilder;
 use crate::{ConfigResolver, UPSTREAM_SERVERS};
@@ -28,7 +30,11 @@ pub struct DNSServer {
 pub static DEFAULT_BLOCKING_IP: Ipv4Addr = Ipv4Addr::new(23, 50, 77, 69);
 impl Default for DNSServer {
     fn default() -> DNSServer {
-        DNSServer { upstream: Default::default(), blocking_ip: DEFAULT_BLOCKING_IP, blocklist_files: Vec::new() }
+        DNSServer {
+            upstream: Default::default(),
+            blocking_ip: DEFAULT_BLOCKING_IP,
+            blocklist_files: Vec::new(),
+        }
     }
 }
 
@@ -41,7 +47,8 @@ impl DNSServer {
     ) -> Result<DNSServer> {
         Ok(DNSServer {
             upstream: ConfigResolver::load(blocking_ip, upstream_servers)?,
-            blocking_ip, blocklist_files
+            blocking_ip,
+            blocklist_files,
         })
     }
     pub async fn start(self, socket: UdpSocket) -> Result<(), Report> {

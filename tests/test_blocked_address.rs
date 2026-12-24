@@ -2,7 +2,6 @@
 use name_sayer::{BlockedAddress, Error, Result};
 use pretty_assertions::assert_eq;
 
-
 #[test]
 fn test_blocked_address_without_dot_wildcard() -> Result<()> {
     let hotjar = BlockedAddress::new("hotjar.com")?;
@@ -53,7 +52,6 @@ fn test_blocked_address_with_suffix_dot_wildcard() -> Result<()> {
     assert_eq!(hotjar.matches_address("hotjar.com")?, true);
     Ok(())
 }
-
 
 /////////////////////////////////////////////////////////////////////
 //                             TO-DO                               //

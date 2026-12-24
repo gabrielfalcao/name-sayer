@@ -1,7 +1,10 @@
 use std::{net::Ipv4Addr, sync::LazyLock};
+
 use tabled::{
-    Tabled, Table, assert::assert_table,
-    settings::{Style, Alignment, object::Columns},
+    Table,
+    Tabled,
+    assert::assert_table,
+    settings::{Alignment, Style, object::Columns},
 };
 
 #[derive(Clone, Debug, Tabled, PartialEq, Eq, PartialOrd, Ord)]
@@ -21,15 +24,15 @@ impl Into<String> for UpstreamServer {
 }
 
 pub fn upstream_servers_to_struct(servers: Vec<(String, Ipv4Addr)>) -> Vec<UpstreamServer> {
-    servers.clone().into_iter().map(|(name, ip)|UpstreamServer {
-        name, ip
-    }).collect::<Vec<UpstreamServer>>()
-
+    servers
+        .clone()
+        .into_iter()
+        .map(|(name, ip)| UpstreamServer { name, ip })
+        .collect::<Vec<UpstreamServer>>()
 }
 pub fn upstream_servers_to_ipv4_addr_vec(servers: Vec<(String, Ipv4Addr)>) -> Vec<Ipv4Addr> {
-    servers.clone().into_iter().map(|(name, ip)|ip).collect::<Vec<Ipv4Addr>>()
+    servers.clone().into_iter().map(|(name, ip)| ip).collect::<Vec<Ipv4Addr>>()
 }
-
 
 pub static UPSTREAM_SERVERS: LazyLock<Vec<(String, Ipv4Addr)>> = LazyLock::new(|| {
     vec![

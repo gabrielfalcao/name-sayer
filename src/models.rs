@@ -127,7 +127,6 @@ impl BlockedAddress {
         Ok(self.matches_other(other)?)
     }
     pub fn matches_other(&self, other: BlockedAddress) -> Result<bool> {
-
         let self_parts = self.parts()?;
         let other_parts = other.parts()?;
         let self_join = self.join();
@@ -136,7 +135,7 @@ impl BlockedAddress {
             DomainMatchingRule::try_from(self.to_domain_matching_rules(self.as_str()))?;
 
         if self.as_regex()?.is_match(other.as_str()) {
-            return Ok(true)
+            return Ok(true);
         }
 
         if domain_matching_rule.is_matched(other.as_str()) {
