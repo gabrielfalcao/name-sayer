@@ -197,7 +197,7 @@ async fn main() -> std::result::Result<(), Report> {
         Name::parse("gitea.langley", None)?.to_string(),
         "192.168.8.253".parse::<Ipv4Addr>()?,
     )?;
-
+    app.server.upstream.add_blocked_address("hai8g.com")?;
     let bar = ProgressBar::new(names.len().try_into().unwrap());
     app.server.upstream.blocked_addresses.extend(names);
     bar.finish();
